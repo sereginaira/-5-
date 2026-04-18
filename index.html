@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>English Learner Pro: Flip Cards & Grammar Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Poppins', 'Roboto', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f4fc 0%, #d9e2ef 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+        }
+
+        /* TABS */
+        .tabs-container {
+            max-width: 1400px;
+            margin: 0 auto 2rem auto;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: white;
+            border: none;
+            padding: 0.9rem 2.2rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.2s ease;
+            color: #1f3a5f;
+            letter-spacing: -0.2px;
+        }
+
+        .tab-btn.active {
+            background: #1f3a5f;
+            color: white;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            transform: scale(1.02);
+        }
+
+        .tab-pane {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-pane.active-pane {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* Vocabulary Grid (flip cards) */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1.8rem;
+            margin-top: 1.5rem;
+        }
+
+        /* flip card container */
+        .flip-card {
+            background-color: transparent;
+            width: 100%;
+            height: 280px;
+            perspective: 1500px;
+            cursor: pointer;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+            border-radius: 28px;
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.2);
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-front, .flip-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 28px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: white;
+            box-sizing: border-box;
+        }
+
+        .flip-front {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+            border: 1px solid rgba(72, 120, 184, 0.2);
+        }
+
+        .flip-back {
+            background: #eef3fc;
+            transform: rotateY(180deg);
+            border: 1px solid #cbdde9;
+            justify-content: space-between;
+        }
+
+        .eng-word {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #0a2b44;
+            margin-bottom: 1rem;
+            word-break: break-word;
+        }
+
+        .russian-trans {
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: #2c5a7a;
+            background: #e2edf9;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            display: inline-block;
+        }
+
+        .audio-btn {
+            background: #2c5f8a;
+            border: none;
+            color: white;
+            font-size: 1.6rem;
+            width: 48px;
+            height: 48px;
+            border-radius: 60px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: all 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .audio-btn:hover {
+            background: #1a415e;
+            transform: scale(1.05);
+        }
+
+        .flip-hint {
+            font-size: 0.75rem;
+            color: #5c7f9c;
+            margin-top: 1rem;
+            font-weight: 500;
+        }
+
+        /* grammar test styling */
+        .quiz-container {
+            background: white;
+            border-radius: 2rem;
+            padding: 2rem;
+            max-width: 1000px;
+            margin: 1.5rem auto;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .quiz-question {
+            background: #f9fbfe;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 1.5rem;
+            border-radius: 28px;
+            border-left: 8px solid #2c5f8a;
+            transition: 0.1s;
+        }
+
+        .question-text {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 0.8rem;
+            color: #0f2c3f;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #eef2f8;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .option.selected {
+            background: #2c5f8a;
+            color: white;
+        }
+
+        .option.selected label {
+            color: white;
+        }
+
+        .option input {
+            accent-color: #1f3a5f;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .option label {
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .submit-btn {
+            background: #1f3a5f;
+            color: white;
+            border: none;
+            padding: 0.9rem 2rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 48px;
+            cursor: pointer;
+            margin-top: 1rem;
+            width: 100%;
+            transition: all 0.2s;
+        }
+
+        .submit-btn:hover {
+            background: #0f2a42;
+            transform: scale(0.99);
+        }
+
+        .score-board {
+            text-align: center;
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-top: 1.5rem;
+            background: #d4e3f0;
+            padding: 1rem;
+            border-radius: 48px;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            color: #0a2b44;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .badge {
+            background: #ffb347;
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            font-size: 0.8rem;
+            color: #2c5f7a;
+        }
+
+        @media (max-width: 640px) {
+            .flip-card {
+                height: 260px;
+            }
+            .eng-word {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="tabs-container">
+    <button class="tab-btn active" data-tab="vocab">📖 VOCABULARY FLIP CARDS 🔊</button>
+    <button class="tab-btn" data-tab="grammar">📝 GRAMMAR MASTER TEST</button>
+</div>
+
+<!-- Vocabulary Tab -->
+<div id="vocabTab" class="tab-pane active-pane">
+    <div style="max-width: 1400px; margin: 0 auto;">
+        <h2>✨ Vocabulary flashcards <span class="badge">click to flip · tap 🔊 to listen</span></h2>
+        <div id="cardsContainer" class="cards-grid"></div>
+    </div>
+</div>
+
+<!-- Grammar Test Tab -->
+<div id="grammarTab" class="tab-pane">
+    <div class="quiz-container">
+        <h2>🎓 Grammar Challenge</h2>
+        <p style="margin-bottom: 1rem;">Test your knowledge: Present Simple, Past Simple, Future, Can/Must, Pronouns, Plurals, Prepositions & more!</p>
+        <div id="questionsContainer"></div>
+        <button id="submitQuiz" class="submit-btn">✅ Check Answers</button>
+        <div id="scoreDisplay" class="score-board"></div>
+    </div>
+</div>
+<footer>🎧 Audio uses Web Speech API — click speaker icon to hear English pronunciation. Flip cards to see Russian translation.</footer>
+
+<script>
+    // --------------------------------------------------------------
+    // 1. VOCABULARY DATA (based on all provided images)
+    // --------------------------------------------------------------
+    const vocabulary = [
+        // School subjects + days + numbers + objects
+        { eng: "English", rus: "английский" }, { eng: "Maths", rus: "математика" }, { eng: "Art", rus: "Изо" }, { eng: "Music", rus: "музыка" }, { eng: "Geography", rus: "география" }, { eng: "Science", rus: "естествознание" }, { eng: "PE", rus: "физ-ра" }, { eng: "History", rus: "история" }, { eng: "IT", rus: "информатика" },
+        { eng: "Sunday", rus: "воскресенье" }, { eng: "Monday", rus: "понедельник" }, { eng: "Tuesday", rus: "вторник" }, { eng: "Wednesday", rus: "среда" }, { eng: "Thursday", rus: "четверг" }, { eng: "Friday", rus: "пятница" }, { eng: "Saturday", rus: "суббота" },
+        { eng: "eleven", rus: "11" }, { eng: "twelve", rus: "12" }, { eng: "thirteen", rus: "13" }, { eng: "fourteen", rus: "14" }, { eng: "fifteen", rus: "15" }, { eng: "sixteen", rus: "16" }, { eng: "seventeen", rus: "17" }, { eng: "eighteen", rus: "18" }, { eng: "nineteen", rus: "19" }, { eng: "twenty", rus: "20" },
+        { eng: "glue", rus: "клей" }, { eng: "eraser", rus: "ластик" }, { eng: "sharpener", rus: "точилка" }, { eng: "ruler", rus: "линейка" }, { eng: "paperclips", rus: "скрепки" }, { eng: "crayons", rus: "цв. мелки" }, { eng: "blackboard", rus: "доска" }, { eng: "desk", rus: "парта" }, { eng: "notebook", rus: "тетрадь" },
+        // Countries & nationalities
+        { eng: "the UK", rus: "Великобритания" }, { eng: "the USA", rus: "США" }, { eng: "Canada", rus: "Канада" }, { eng: "Australia", rus: "Австралия" }, { eng: "France", rus: "Франция" }, { eng: "Japan", rus: "Япония" }, { eng: "China", rus: "Китай" }, { eng: "Russia", rus: "Россия" }, { eng: "Brazil", rus: "Бразилия" },
+        { eng: "British", rus: "британец" }, { eng: "American", rus: "американец" }, { eng: "Canadian", rus: "канадец" }, { eng: "French", rus: "француз" }, { eng: "Japanese", rus: "японец" }, { eng: "Chinese", rus: "китаец" }, { eng: "Russian", rus: "русский" }, { eng: "Brazilian", rus: "бразилец" },
+        { eng: "skateboard", rus: "скейтборд" }, { eng: "helmet", rus: "шлем" }, { eng: "digital camera", rus: "цифровой фотоаппарат" },
+        // House, rooms, furniture
+        { eng: "house", rus: "дом" }, { eng: "block of flats", rus: "многоквартирный дом" }, { eng: "kitchen", rus: "кухня" }, { eng: "bedroom", rus: "спальня" }, { eng: "bathroom", rus: "ванная" }, { eng: "living room", rus: "гостиная" }, { eng: "garden", rus: "сад" }, { eng: "garage", rus: "гараж" },
+        { eng: "wardrobe", rus: "шкаф" }, { eng: "bed", rus: "кровать" }, { eng: "lamp", rus: "лампа" }, { eng: "bookcase", rus: "книжный шкаф" }, { eng: "carpet", rus: "ковёр" }, { eng: "mirror", rus: "зеркало" }, { eng: "sofa", rus: "диван" }, { eng: "armchair", rus: "кресло" }, { eng: "fridge", rus: "холодильник" }, { eng: "cooker", rus: "плита" },
+        { eng: "first", rus: "первый" }, { eng: "second", rus: "второй" }, { eng: "third", rus: "третий" }, { eng: "fourth", rus: "четвертый" }, { eng: "fifth", rus: "пятый" },
+        // adjectives, similes
+        { eng: "clever", rus: "умный" }, { eng: "cool", rus: "клёвый" }, { eng: "kind", rus: "добрый" }, { eng: "friendly", rus: "дружелюбный" }, { eng: "noisy", rus: "шумный" }, { eng: "funny", rus: "забавный" }, { eng: "naughty", rus: "непослушный" }, { eng: "caring", rus: "заботливый" },
+        { eng: "as playful as a kitten", rus: "игривый как котёнок" }, { eng: "as busy as a bee", rus: "занятый как пчела" }, { eng: "as quiet as a mouse", rus: "тихий как мышь" }, { eng: "as stubborn as a mule", rus: "упрямый как мул" },
+        // Animals & pets
+        { eng: "lion", rus: "лев" }, { eng: "elephant", rus: "слон" }, { eng: "crocodile", rus: "крокодил" }, { eng: "camel", rus: "верблюд" }, { eng: "deer", rus: "олень" }, { eng: "leopard", rus: "леопард" }, { eng: "rhino", rus: "носорог" }, { eng: "cobra", rus: "кобра" },
+        { eng: "dog", rus: "собака" }, { eng: "cat", rus: "кошка" }, { eng: "tortoise", rus: "черепаха" }, { eng: "goldfish", rus: "золотая рыбка" }, { eng: "sheep", rus: "овца" }, { eng: "goat", rus: "коза" }, { eng: "guinea pig", rus: "морская свинка" },
+        { eng: "tail", rus: "хвост" }, { eng: "mane", rus: "грива" }, { eng: "paws", rus: "лапы" }, { eng: "beak", rus: "клюв" }, { eng: "wings", rus: "крылья" }, { eng: "feather", rus: "перо" },
+        // Daily routine & jobs
+        { eng: "wake up", rus: "просыпаться" }, { eng: "get up", rus: "вставать" }, { eng: "have breakfast", rus: "завтракать" }, { eng: "go to school", rus: "идти в школу" }, { eng: "do homework", rus: "делать дз" }, { eng: "go to bed", rus: "ложиться спать" }, { eng: "have dinner", rus: "ужинать" },
+        { eng: "teacher", rus: "учитель" }, { eng: "doctor", rus: "врач" }, { eng: "painter", rus: "художник" }, { eng: "taxi driver", rus: "таксист" }, { eng: "postman", rus: "почтальон" }, { eng: "mechanic", rus: "механик" },
+        // Seasons, weather, clothes
+        { eng: "winter", rus: "зима" }, { eng: "spring", rus: "весна" }, { eng: "summer", rus: "лето" }, { eng: "autumn", rus: "осень" }, { eng: "January", rus: "январь" }, { eng: "February", rus: "февраль" }, { eng: "March", rus: "март" }, { eng: "April", rus: "апрель" }, { eng: "May", rus: "май" }, { eng: "June", rus: "июнь" }, { eng: "July", rus: "июль" }, { eng: "August", rus: "август" }, { eng: "September", rus: "сентябрь" }, { eng: "October", rus: "октябрь" }, { eng: "November", rus: "ноябрь" }, { eng: "December", rus: "декабрь" },
+        { eng: "sunny", rus: "солнечно" }, { eng: "rainy", rus: "дождливо" }, { eng: "snowy", rus: "снежно" }, { eng: "T-shirt", rus: "футболка" }, { eng: "jacket", rus: "куртка" }, { eng: "jeans", rus: "джинсы" }, { eng: "dress", rus: "платье" }, { eng: "shoes", rus: "туфли" }, { eng: "scarf", rus: "шарф" }, { eng: "gloves", rus: "перчатки" }, { eng: "boots", rus: "сапоги" },
+        // Food & celebrations
+        { eng: "cabbage", rus: "капуста" }, { eng: "garlic", rus: "чеснок" }, { eng: "onion", rus: "лук" }, { eng: "pasta", rus: "паста" }, { eng: "bread", rus: "хлеб" }, { eng: "cereal", rus: "хлопья" }, { eng: "dress up", rus: "наряжаться" }, { eng: "exchange gifts", rus: "обмениваться подарками" }, { eng: "set off fireworks", rus: "запускать фейерверки" },
+        // Shops & places
+        { eng: "bakery", rus: "пекарня" }, { eng: "book shop", rus: "книжный магазин" }, { eng: "chemist's", rus: "аптека" }, { eng: "clothes shop", rus: "магазин одежды" }, { eng: "zoo", rus: "зоопарк" }, { eng: "art gallery", rus: "художественная галерея" }, { eng: "theatre", rus: "театр" }, { eng: "adventure park", rus: "парк приключений" },
+        { eng: "horror film", rus: "фильм ужасов" }, { eng: "comedy", rus: "комедия" }, { eng: "action film", rus: "боевик" }, { eng: "animated film", rus: "мультфильм" },
+        // Holidays & activities
+        { eng: "beach holiday", rus: "пляжный отдых" }, { eng: "safari", rus: "сафари" }, { eng: "sightseeing tour", rus: "экскурсионный тур" }, { eng: "hiking", rus: "поход" }, { eng: "scuba diving", rus: "дайвинг" }, { eng: "exciting", rus: "захватывающий" }, { eng: "relaxing", rus: "расслабляющий" }, { eng: "dangerous", rus: "опасный" }
+    ];
+    
+    // Generate flashcard DOM
+    const cardsContainer = document.getElementById('cardsContainer');
+    
+    function buildFlashcards() {
+        cardsContainer.innerHTML = '';
+        vocabulary.forEach(item => {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'flip-card';
+            cardDiv.innerHTML = `
+                <div class="flip-card-inner">
+                    <div class="flip-front">
+                        <div class="eng-word">${escapeHtml(item.eng)}</div>
+                        <button class="audio-btn" data-word="${escapeHtml(item.eng)}">🔊</button>
+                        <div class="flip-hint">👇 click card to flip</div>
+                    </div>
+                    <div class="flip-back">
+                        <div class="russian-trans">🇷🇺 ${escapeHtml(item.rus)}</div>
+                        <button class="audio-btn" data-word="${escapeHtml(item.eng)}">🔊 Listen</button>
+                        <div class="flip-hint">🇬🇧 ${escapeHtml(item.eng)}</div>
+                    </div>
+                </div>
+            `;
+            // flip event
+            const inner = cardDiv.querySelector('.flip-card-inner');
+            cardDiv.addEventListener('click', (e) => {
+                // avoid trigger when clicking audio button
+                if(e.target.classList && e.target.classList.contains('audio-btn')) return;
+                cardDiv.classList.toggle('flipped');
+            });
+            // audio handling
+            const audioBtns = cardDiv.querySelectorAll('.audio-btn');
+            audioBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const word = btn.getAttribute('data-word');
+                    speakText(word);
+                });
+            });
+            cardsContainer.appendChild(cardDiv);
+        });
+    }
+    
+    function speakText(text) {
+        if (!window.speechSynthesis) {
+            alert("Audio not supported");
+            return;
+        }
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.9;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utterance);
+    }
+    
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+    
+    // --------------------------------------------------------------
+    // 2. GRAMMAR TEST (comprehensive covering all grammar points)
+    // --------------------------------------------------------------
+    const grammarQuestions = [
+        { text: "She _____ to school every day.", options: ["go", "goes", "going", "is go"], correct: 1 },
+        { text: "They _____ playing football right now.", options: ["am", "is", "are", "be"], correct: 2 },
+        { text: "I _____ a new bicycle last week.", options: ["buy", "buys", "bought", "buyed"], correct: 2 },
+        { text: "We _____ to Paris next summer (spontaneous decision).", options: ["will travel", "travel", "are travel", "travelled"], correct: 0 },
+        { text: "He _____ got a dog. (обладание)", options: ["have", "has", "is", "are"], correct: 1 },
+        { text: "Where are my keys? _____ are on the table.", options: ["It", "They", "He", "She"], correct: 1 },
+        { text: "_____ you help me with this heavy bag? (permission/ability)", options: ["Must", "Can", "May", "Should"], correct: 1 },
+        { text: "You _____ touch the exhibits. It’s forbidden.", options: ["mustn't", "don't have to", "couldn't", "might not"], correct: 0 },
+        { text: "Look at _____ woman over there (far).", options: ["this", "these", "that", "those"], correct: 2 },
+        { text: "_____ books are on the shelf? (possessive pronoun)", options: ["Who", "Whose", "Which", "What"], correct: 1 },
+        { text: "The cat is hiding _____ the sofa.", options: ["in front", "next", "under", "on"], correct: 2 },
+        { text: "How _____ sugar do you need?", options: ["many", "much", "some", "any"], correct: 1 },
+        { text: "There aren't _____ apples left.", options: ["some", "any", "a", "an"], correct: 1 },
+        { text: "My sister is _____ than me.", options: ["cleverer", "clever", "more cleverer", "the cleverest"], correct: 0 },
+        { text: "I _____ to the cinema yesterday.", options: ["go", "went", "gone", "was go"], correct: 1 },
+        { text: "_____ your brother like ice-cream?", options: ["Does", "Do", "Is", "Are"], correct: 0 },
+        { text: "Look! It _____ snow.", options: ["is going to", "will", "snows", "is snowing"], correct: 3 },
+        { text: "They are playing _____ piano at the moment.", options: ["a", "an", "the", "-"], correct: 2 },
+        { text: "That is Tom and Jerry’s _____.", options: ["house", "houses", "house's", "houses'"], correct: 0 },
+        { text: "Please, _____ quiet! (imperative)", options: ["be", "to be", "are", "don't be"], correct: 0 },
+        { text: "She is _____ as a bee.", options: ["as busy", "busy", "busier", "the busiest"], correct: 0 },
+        { text: "_____ you ever been to London?", options: ["Did", "Have", "Was", "Were"], correct: 1 },
+        { text: "This is my brother. _____ name is Paul.", options: ["His", "Her", "Its", "Your"], correct: 0 },
+        { text: "We live in _____ house near the park. (first mention)", options: ["a", "an", "the", "none"], correct: 0 }
+    ];
+    
+    let userAnswers = new Array(grammarQuestions.length).fill(null);
+    
+    function renderGrammarTest() {
+        const container = document.getElementById('questionsContainer');
+        container.innerHTML = '';
+        grammarQuestions.forEach((q, idx) => {
+            const qDiv = document.createElement('div');
+            qDiv.className = 'quiz-question';
+            qDiv.innerHTML = `
+                <div class="question-text">${idx+1}. ${q.text}</div>
+                <div class="options" data-qidx="${idx}">
+                    ${q.options.map((opt, optIdx) => `
+                        <div class="option" data-optidx="${optIdx}">
+                            <input type="radio" name="q${idx}" value="${optIdx}" id="q${idx}_${optIdx}" ${userAnswers[idx] === optIdx ? 'checked' : ''}>
+                            <label for="q${idx}_${optIdx}">${escapeHtml(opt)}</label>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            container.appendChild(qDiv);
+            
+            // add event listeners to radio buttons
+            const radios = qDiv.querySelectorAll('input[type="radio"]');
+            radios.forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    const val = parseInt(e.target.value);
+                    userAnswers[idx] = val;
+                });
+            });
+        });
+    }
+    
+    function evaluateQuiz() {
+        let score = 0;
+        for (let i = 0; i < grammarQuestions.length; i++) {
+            if (userAnswers[i] !== null && userAnswers[i] === grammarQuestions[i].correct) {
+                score++;
+            }
+        }
+        const total = grammarQuestions.length;
+        const percent = Math.round((score / total) * 100);
+        const scoreDiv = document.getElementById('scoreDisplay');
+        let message = `🎉 Your result: ${score} / ${total} (${percent}%)`;
+        if (percent === 100) message += " 🌟 Perfect grammar master!";
+        else if (percent >= 80) message += " ⭐ Excellent!";
+        else if (percent >= 60) message += " 👍 Good, keep practicing!";
+        else message += " 📚 Review grammar rules and try again!";
+        scoreDiv.innerHTML = message;
+        
+        // highlight correct/incorrect visual feedback
+        const allQuestionsDiv = document.querySelectorAll('.quiz-question');
+        for (let i = 0; i < grammarQuestions.length; i++) {
+            const qDiv = allQuestionsDiv[i];
+            const optionsDivs = qDiv.querySelectorAll('.option');
+            // reset styles
+            optionsDivs.forEach(opt => opt.style.backgroundColor = '');
+            if (userAnswers[i] !== null) {
+                const selectedOptDiv = optionsDivs[userAnswers[i]];
+                if (userAnswers[i] === grammarQuestions[i].correct) {
+                    if(selectedOptDiv) selectedOptDiv.style.backgroundColor = "#b8e4b0";
+                } else {
+                    if(selectedOptDiv) selectedOptDiv.style.backgroundColor = "#ffcccb";
+                    const correctDiv = optionsDivs[grammarQuestions[i].correct];
+                    if(correctDiv) correctDiv.style.backgroundColor = "#b8e4b0";
+                }
+            } else {
+                // show correct answer hint if unanswered
+                const correctDiv = optionsDivs[grammarQuestions[i].correct];
+                if(correctDiv) correctDiv.style.backgroundColor = "#fff0b5";
+            }
+        }
+    }
+    
+    // Tab switching
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const panes = {
+        vocab: document.getElementById('vocabTab'),
+        grammar: document.getElementById('grammarTab')
+    };
+    
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const tabId = btn.getAttribute('data-tab');
+            tabBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if (tabId === 'vocab') {
+                panes.vocab.classList.add('active-pane');
+                panes.grammar.classList.remove('active-pane');
+            } else if (tabId === 'grammar') {
+                panes.grammar.classList.add('active-pane');
+                panes.vocab.classList.remove('active-pane');
+                // re-render test just in case (preserve answers)
+                if (document.getElementById('questionsContainer').innerHTML === '') renderGrammarTest();
+            }
+        });
+    });
+    
+    // initial build
+    buildFlashcards();
+    renderGrammarTest();
+    
+    // submit quiz handler
+    const submitBtn = document.getElementById('submitQuiz');
+    submitBtn.addEventListener('click', evaluateQuiz);
+    
+    // small fix: preserve speech cancel on page unload
+    window.addEventListener('beforeunload', () => {
+        if(window.speechSynthesis) window.speechSynthesis.cancel();
+    });
+</script>
+</body>
+</html>
